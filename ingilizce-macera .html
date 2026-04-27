@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Adventure! 🌟</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+
+:root {
+  --tuna-main: #1a237e;
+  --tuna-accent: #4fc3f7;
+  --ada-main: #e91e8c;
+  --ada-accent: #f48fb1;
+  --gold: #ffd54f;
+  --green: #69f0ae;
+  --red: #ff6b6b;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+  display:flex; flex-direction:column;
+  align-items:center; padding:16px 16px 50px;
+  transition:background 0.6s; overflow-x:hidden;
+}
+body.tuna-mode { background:radial-gradient(ellipse at 20% 10%,#1a3a6e,#0a1628 55%,#050d1a); }
+body.ada-mode  { background:radial-gradient(ellipse at 80% 10%,#6a1a4a,#1a0828 55%,#0d0514); }
+body.select-mode { background:radial-gradient(ellipse at 50% 0%,#1a2a4a,#0a0f1e 60%,#050810); }
+
+.stars { position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0; }
+.star  { position:absolute;border-radius:50%;background:#fff;animation:twinkle 3s infinite alternate; }
+@keyframes twinkle { from{opacity:.15;transform:scale(1);}to{opacity:.9;transform:scale(1.4);} }
+
+/* ── GENEL ── */
+.screen { position:relative;z-index:10;width:100%;max-width:680px; }
+.hidden { display:none!important; }
+
+h1.main-title {
+  font-family:'Fredoka One',cursive; font-size:2.4rem;
+  color:#fff; text-shadow:0 0 40px rgba(255,255,255,.25);
+  margin-bottom:6px; text-align:center;
+}
+.sub { color:rgba(255,255,255,.5);font-size:1rem;text-align:center;margin-bottom:36px; }
+
+/* ── KARAKTER SEÇİMİ ── */
+.char-cards { display:flex;gap:20px;justify-content:center;flex-wrap:wrap; }
+.char-card {
+  border-radius:24px;padding:26px 30px;cursor:pointer;
+  transition:all .35s;text-align:center;min-width:175px;
+  border:2px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.05);position:relative;overflow:hidden;
+}
+.char-card::before { content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;border-radius:22px; }
+.char-card.tuna-card::before { background:radial-gradient(circle at 50% 0%,rgba(79,195,247,.15),transparent 70%); }
+.char-card.ada-card::before  { background:radial-gradient(circle at 50% 0%,rgba(244,143,177,.15),transparent 70%); }
+.char-card:hover::before { opacity:1; }
+.char-card:hover { transform:translateY(-10px) scale(1.03); }
+.char-card.tuna-card:hover { border-color:#4fc3f7;box-shadow:0 24px 60px rgba(79,195,247,.25); }
+.char-card.ada-card:hover  { border-color:#f48fb1;box-shadow:0 24px 60px rgba(244,143,177,.25); }
+.char-svg-wrap { width:105px;height:125px;margin:0 auto 12px; }
+.char-name { font-family:'Fredoka One',cursive;font-size:1.6rem;color:#fff;display:block;margin-bottom:4px; }
+.char-desc { color:rgba(255,255,255,.45);font-size:.83rem; }
+
+/* ── SAHNELEr HARİTASI ── */
+.scene-map { display:flex;flex-direction:column;gap:14px;margin-top:10px; }
+.scene-item {
+  display:flex;align-items:center;gap:16px;
+  background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);
+  border-radius:18px;padding:16px 20px;cursor:pointer;transition:all .3s;
+  position:relative;overflow:hidden;
+}
+.scene-item.locked { opacity:.45;cursor:not-allowed;filter:grayscale(.5); }
+.scene-item.done   { border-color:rgba(105,240,174,.4); }
+.scene-item:not(.locked):hover { transform:translateX(6px);background:rgba(255,255,255,.1); }
+.scene-icon-big { font-size:2.2rem;flex-shrink:0; }
+.scene-info { flex:1; }
+.scene-name { font-family:'Fredoka One',cursive;font-size:1.2rem;color:#fff; }
+.scene-status { font-size:.8rem;color:rgba(255,255,255,.45);margin-top:3px; }
+.scene-badge {
+  font-family:'Fredoka One',cursive;font-size:.85rem;
+  padding:4px 12px;border-radius:50px;
+}
+.scene-badge.open { background:rgba(79,195,247,.2);color:#4fc3f7; }
+.scene-badge.done { background:rgba(105,240,174,.2);color:#69f0ae; }
+.scene-badge.lock { background:rgba(255,255,255,.08);color:rgba(255,255,255,.3); }
+
+.back-btn {
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:50px;padding:9px 20px;color:#fff;
+  font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;
+  cursor:pointer;transition:all .2s;margin-bottom:18px;width:fit-content;
+}
+.back-btn:hover { background:rgba(255,255,255,.14); }
+
+/* ── TOP BAR ── */
+.top-bar {
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;padding:11px 16px;
+  background:rgba(255,255,255,.06);border-radius:16px;
+  border:1px solid rgba(255,255,255,.09);
+}
+.player-info { display:flex;align-items:center;gap:10px; }
+.top-char-svg { width:38px;height:46px; }
+.player-name  { font-family:'Fredoka One',cursive;font-size:1.1rem;color:#fff; }
+.score-box    { font-family:'Fredoka One',cursive;font-size:1.35rem;color:var(--gold); }
+
+/* Aşama göstergesi */
+.phase-bar {
+  display:flex;gap:8px;margin-bottom:18px;
+}
+.phase-dot {
+  flex:1;height:6px;border-radius:10px;
+  background:rgba(255,255,255,.1);transition:background .4s;
+}
+.phase-dot.active { }
+body.tuna-mode .phase-dot.active { background:#4fc3f7; }
+body.ada-mode  .phase-dot.active { background:#f48fb1; }
+body.tuna-mode .phase-dot.done   { background:rgba(79,195,247,.4); }
+body.ada-mode  .phase-dot.done   { background:rgba(244,143,177,.4); }
+
+.scene-title-bar {
+  text-align:center;margin-bottom:18px;
+}
+.scene-title-bar .s-icon { font-size:2rem; }
+.scene-title-bar .s-name {
+  font-family:'Fredoka One',cursive;font-size:1.4rem;color:#fff;
+  display:block;margin-top:4px;
+}
+.phase-label {
+  font-size:.78rem;font-weight:800;letter-spacing:1.5px;
+  text-transform:uppercase;margin-bottom:14px;
+  text-align:center;
+}
+body.tuna-mode .phase-label { color:#4fc3f7; }
+body.ada-mode  .phase-label { color:#f48fb1; }
+
+/* ── KELİME PRATİĞİ ── */
+.word-card {
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:20px;padding:28px;text-align:center;
+  margin-bottom:16px;animation:fadeUp .4s ease;
+}
+.word-emoji   { font-size:3.5rem;display:block;margin-bottom:10px; }
+.word-english { font-family:'Fredoka One',cursive;font-size:2.2rem;color:#fff;margin-bottom:4px; }
+.word-turkish { font-size:1rem;color:rgba(255,255,255,.45);font-style:italic;margin-bottom:18px; }
+
+.btn-row { display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px; }
+.btn-icon {
+  display:flex;align-items:center;gap:7px;
+  border-radius:50px;padding:11px 22px;
+  font-family:'Nunito',sans-serif;font-size:.93rem;font-weight:700;
+  cursor:pointer;transition:all .2s;border:none;color:#fff;
+}
+.btn-listen-word { background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18); }
+.btn-listen-word:hover { background:rgba(255,255,255,.18); }
+.btn-mic {
+  border:1px solid rgba(255,255,255,.18);
+}
+body.tuna-mode .btn-mic { background:rgba(79,195,247,.15); }
+body.ada-mode  .btn-mic { background:rgba(244,143,177,.15); }
+.btn-mic:hover { filter:brightness(1.3); }
+.btn-mic.recording { animation:recPulse .6s infinite alternate; }
+@keyframes recPulse { from{box-shadow:0 0 0 rgba(255,100,100,0);}to{box-shadow:0 0 20px rgba(255,100,100,.6);} }
+
+.mic-feedback {
+  font-family:'Fredoka One',cursive;font-size:1.1rem;
+  min-height:34px;text-align:center;margin-bottom:10px;transition:all .3s;
+}
+.mic-feedback.good { color:var(--green); }
+.mic-feedback.try  { color:#ffd54f; }
+
+.word-nav { display:flex;gap:10px;justify-content:center; }
+.word-counter { font-family:'Fredoka One',cursive;font-size:1rem;color:rgba(255,255,255,.4);align-self:center; }
+
+.btn-primary {
+  padding:15px 0;width:100%;border-radius:14px;border:none;
+  font-family:'Fredoka One',cursive;font-size:1.2rem;
+  cursor:pointer;transition:all .25s;color:#fff;margin-top:6px;
+}
+body.tuna-mode .btn-primary { background:linear-gradient(135deg,#4fc3f7,#0288d1); }
+body.ada-mode  .btn-primary { background:linear-gradient(135deg,#f48fb1,#c2185b); }
+.btn-primary:hover { transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.3); }
+
+/* ── DİYALOG SAHNESİ ── */
+.dialog-scene {
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:20px;padding:20px;margin-bottom:14px;
+}
+.dialog-row {
+  display:flex;align-items:flex-end;gap:12px;
+  margin-bottom:14px;animation:fadeUp .35s ease;
+}
+.dialog-row.right { flex-direction:row-reverse; }
+.d-char-svg { width:60px;height:72px;flex-shrink:0; }
+.d-bubble {
+  flex:1;border-radius:16px;padding:12px 16px;
+  font-family:'Fredoka One',cursive;font-size:1.1rem;
+  line-height:1.35;position:relative;
+}
+.dialog-row.left  .d-bubble { background:rgba(255,255,255,.1);border-radius:16px 16px 16px 4px;color:#fff; }
+.dialog-row.right .d-bubble { border-radius:16px 16px 4px 16px;color:#fff; }
+body.tuna-mode .dialog-row.right .d-bubble { background:rgba(79,195,247,.18); }
+body.ada-mode  .dialog-row.right .d-bubble { background:rgba(244,143,177,.18); }
+.d-tr { font-size:.78rem;color:rgba(255,255,255,.38);font-style:italic;margin-top:4px; }
+.d-speaker { font-size:.68rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px; }
+body.tuna-mode .d-speaker { color:#4fc3f7; }
+body.ada-mode  .d-speaker { color:#f48fb1; }
+
+.dialog-btn-row { display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap; }
+.d-option {
+  background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:11px 16px;color:#fff;
+  font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;
+  cursor:pointer;transition:all .2s;text-align:center;
+}
+.d-option:hover { background:rgba(255,255,255,.14);transform:scale(1.03); }
+.d-option.correct { background:rgba(76,175,80,.22);border-color:#4caf50; }
+.d-option.wrong   { background:rgba(244,67,54,.18);border-color:#f44336; }
+
+/* ── TEST ── */
+.test-card {
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:20px;padding:22px;margin-bottom:14px;
+  animation:fadeUp .4s ease;
+}
+.test-q { font-family:'Fredoka One',cursive;font-size:1.25rem;color:#fff;margin-bottom:16px;line-height:1.35; }
+.test-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.test-opt {
+  background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);
+  border-radius:13px;padding:13px 14px;color:#fff;
+  font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;
+  cursor:pointer;transition:all .2s;text-align:left;line-height:1.3;
+}
+.test-opt:hover { background:rgba(255,255,255,.12);transform:scale(1.02); }
+.test-opt.correct { background:rgba(76,175,80,.22);border-color:#4caf50;animation:popIn .35s; }
+.test-opt.wrong   { background:rgba(244,67,54,.18);border-color:#f44336;animation:shake .4s; }
+
+.test-feedback { text-align:center;font-family:'Fredoka One',cursive;font-size:1.3rem;min-height:40px;margin:10px 0; }
+.test-feedback.correct { color:var(--green); }
+.test-feedback.wrong   { color:var(--red); }
+
+/* ── SAHNE BİTİŞ ── */
+.scene-done-card {
+  text-align:center;padding:30px 20px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:24px;margin-top:10px;
+}
+.done-char-svg { width:130px;height:155px;margin:0 auto 16px;animation:doneFloat 2s ease-in-out infinite; }
+@keyframes doneFloat { 0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);} }
+.done-scene-title { font-family:'Fredoka One',cursive;font-size:2rem;color:#fff;margin-bottom:6px; }
+.done-scene-score { font-family:'Fredoka One',cursive;font-size:1.1rem;color:rgba(255,255,255,.5);margin-bottom:4px; }
+.done-scene-stars { font-size:2.4rem;margin-bottom:22px; }
+.btn-next-scene {
+  padding:15px 40px;border-radius:50px;border:none;
+  font-family:'Fredoka One',cursive;font-size:1.2rem;
+  cursor:pointer;transition:all .2s;color:#fff;
+}
+body.tuna-mode .btn-next-scene { background:linear-gradient(135deg,#4fc3f7,#0288d1); }
+body.ada-mode  .btn-next-scene { background:linear-gradient(135deg,#f48fb1,#c2185b); }
+.btn-next-scene:hover { transform:translateY(-3px);box-shadow:0 12px 35px rgba(0,0,0,.3); }
+
+/* ── GENEL ANİMASYONLAR ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);} }
+@keyframes popIn  { 0%{transform:scale(1);}50%{transform:scale(1.06);}100%{transform:scale(1);} }
+@keyframes shake  { 0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);} }
+
+.char-talking { animation:charTalk .5s ease infinite alternate; }
+.char-happy   { animation:charHappy .4s ease 3; }
+@keyframes charTalk  { from{transform:translateY(0) rotate(-1deg);}to{transform:translateY(-5px) rotate(1deg);} }
+@keyframes charHappy { 0%{transform:scale(1);}50%{transform:translateY(-12px) scale(1.07);}100%{transform:scale(1);} }
+
+/* Konfeti */
+.confetti-piece { position:fixed;border-radius:3px;animation:confettiFall linear forwards;pointer-events:none;z-index:999; }
+@keyframes confettiFall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;} }
+
+/* ── ANA MENÜ BUTONU ── */
+.home-btn {
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:50px;padding:9px 20px;color:#fff;
+  font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;
+  cursor:pointer;transition:all .2s;margin-bottom:14px;width:fit-content;
+}
+.home-btn:hover { background:rgba(255,255,255,.18);transform:scale(1.03); }
+
+/* ── PDF EKRANI ── */
+.pdf-header { text-align:center;margin-bottom:24px; }
+.pdf-header h2 { font-family:'Fredoka One',cursive;font-size:1.8rem;color:#fff;margin-bottom:6px; }
+.pdf-header p  { color:rgba(255,255,255,.5);font-size:.9rem; }
+.pdf-upload-area {
+  border:2px dashed rgba(255,255,255,.2);border-radius:20px;
+  padding:40px 20px;text-align:center;cursor:pointer;
+  transition:all .3s;margin-bottom:20px;background:rgba(255,255,255,.04);
+}
+.pdf-upload-area:hover,.pdf-upload-area.dragover { border-color:#4fc3f7;background:rgba(79,195,247,.08); }
+.pdf-upload-icon { font-size:3rem;margin-bottom:12px; }
+.pdf-upload-text { font-family:'Fredoka One',cursive;font-size:1.2rem;color:#fff;margin-bottom:6px; }
+.pdf-upload-sub  { color:rgba(255,255,255,.4);font-size:.85rem; }
+.pdf-status {
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;padding:16px;margin-bottom:16px;
+  font-size:1rem;color:#fff;text-align:center;min-height:52px;
+  display:flex;align-items:center;justify-content:center;line-height:1.5;
+}
+.pdf-preview {
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:16px;padding:20px;margin-bottom:16px;max-height:280px;overflow-y:auto;
+}
+.pdf-preview h3 { font-family:'Fredoka One',cursive;font-size:.95rem;color:rgba(255,255,255,.5);margin-bottom:10px; }
+.pdf-word-item {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:rgba(255,255,255,.05);border-radius:10px;margin-bottom:8px;
+}
+.pdf-word-en { font-family:'Fredoka One',cursive;font-size:1rem;color:#fff; }
+.pdf-word-tr { font-size:.85rem;color:rgba(255,255,255,.45);font-style:italic; }
+.pdf-word-del {
+  background:rgba(244,67,54,.18);border:1px solid rgba(244,67,54,.3);
+  border-radius:8px;padding:4px 10px;color:#ff6b6b;font-size:.8rem;cursor:pointer;font-weight:700;
+}
+.pdf-scene-select {
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;padding:16px;margin-bottom:16px;
+}
+.pdf-scene-select label { color:rgba(255,255,255,.6);font-size:.85rem;font-weight:700;display:block;margin-bottom:8px; }
+.pdf-scene-select select {
+  width:100%;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;padding:10px 14px;color:#fff;font-size:.95rem;
+  font-family:'Nunito',sans-serif;outline:none;cursor:pointer;
+}
+.btn-pdf-save {
+  width:100%;padding:16px;border-radius:14px;border:none;
+  font-family:'Fredoka One',cursive;font-size:1.2rem;cursor:pointer;
+  transition:all .25s;color:#fff;background:linear-gradient(135deg,#69f0ae,#00897b);margin-bottom:10px;
+}
+.btn-pdf-save:hover { transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.3); }
+.btn-pdf-save:disabled { opacity:.4;cursor:not-allowed;transform:none; }
+.btn-pdf-secondary {
+  width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);
+  font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.btn-pdf-secondary:hover { background:rgba(255,255,255,.12); }
+</style>
+</head>
+<body class="select-mode">
+<div class="stars" id="stars"></div>
+
+<!-- ══════════════ EKRAN: KARAKTER SEÇİMİ ══════════════ -->
+<div id="screen-select" class="screen" style="padding-top:30px">
+  <h1 class="main-title">🌟 English Adventure!</h1>
+  <p class="sub">Kim oynuyor bugün?</p>
+  <div class="char-cards">
+    <div class="char-card tuna-card" onclick="selectPlayer('tuna')">
+      <div class="char-svg-wrap"><svg viewBox="0 0 120 140" id="sel-tuna-svg"></svg></div>
+      <span class="char-name">Tuna</span>
+      <span class="char-desc">⚽ Galaksi Futbolcusu</span>
+    </div>
+    <div class="char-card ada-card" onclick="selectPlayer('ada')">
+      <div class="char-svg-wrap"><svg viewBox="0 0 120 140" id="sel-ada-svg"></svg></div>
+      <span class="char-name">Ada</span>
+      <span class="char-desc">🩰 Madalyalı Balerin</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ EKRAN: SAHNE HARİTASI ══════════════ -->
+<div id="screen-map" class="screen hidden" style="padding-top:20px">
+  <div class="top-bar">
+    <div class="player-info">
+      <svg class="top-char-svg" id="map-top-svg" viewBox="0 0 120 140"></svg>
+      <span class="player-name" id="map-player-name">Tuna</span>
+    </div>
+    <div class="score-box">⭐ <span id="map-score">0</span></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+    <button class="home-btn" onclick="goHome()">🏠 Ana Menü</button>
+    <button class="home-btn" onclick="showScreen('screen-pdf')" style="background:rgba(105,240,174,.1);border-color:rgba(105,240,174,.3);">📄 PDF'den Kelime Ekle</button>
+  </div>
+  <h1 class="main-title" style="font-size:1.6rem;margin-bottom:4px">Macera Haritası</h1>
+  <p class="sub" style="margin-bottom:18px">Hangi sahneye gidiyoruz?</p>
+  <div class="scene-map" id="sceneMap"></div>
+</div>
+
+<!-- ══════════════ EKRAN: AKTİVİTE ══════════════ -->
+<div id="screen-activity" class="screen hidden">
+  <div class="top-bar">
+    <div class="player-info">
+      <svg class="top-char-svg" id="act-top-svg" viewBox="0 0 120 140"></svg>
+      <span class="player-name" id="act-player-name">Tuna</span>
+    </div>
+    <div class="score-box">⭐ <span id="act-score">0</span></div>
+  </div>
+
+  <button class="back-btn" onclick="goToMap()">← Haritaya Dön</button>
+
+  <div class="phase-bar" id="phaseDots"></div>
+
+  <div class="scene-title-bar">
+    <span class="s-icon" id="actSceneIcon">🌅</span>
+    <span class="s-name" id="actSceneName">Sabah Rutini</span>
+  </div>
+
+  <div class="phase-label" id="phaseLabel">AŞAMA 1 — KELİMELER</div>
+
+  <!-- AŞAMA 1: KELİMELER -->
+  <div id="phase-words">
+    <div class="word-card" id="wordCard">
+      <span class="word-emoji"   id="wordEmoji">☀️</span>
+      <div class="word-english"  id="wordEnglish">morning</div>
+      <div class="word-turkish"  id="wordTurkish">sabah</div>
+      <div class="btn-row">
+        <button class="btn-icon btn-listen-word" onclick="speakWord()">🔊 Dinle</button>
+        <button class="btn-icon btn-mic" id="btnMic" onclick="toggleMic()">🎤 Tekrar Et</button>
+      </div>
+      <div class="mic-feedback" id="micFeedback"></div>
+    </div>
+    <div class="btn-row">
+      <span class="word-counter" id="wordCounter">1 / 6</span>
+    </div>
+    <button class="btn-primary" id="btnNextWord" onclick="nextWord()">Sonraki Kelime →</button>
+  </div>
+
+  <!-- AŞAMA 2: DİYALOG -->
+  <div id="phase-dialog" class="hidden">
+    <div class="dialog-scene" id="dialogScene"></div>
+    <div class="dialog-btn-row" id="dialogOptions"></div>
+    <div class="test-feedback" id="dialogFeedback"></div>
+    <button class="btn-primary hidden" id="btnNextDialog" onclick="nextDialogStep()">Devam →</button>
+  </div>
+
+  <!-- AŞAMA 3: TEST -->
+  <div id="phase-test" class="hidden">
+    <div class="test-card">
+      <div class="test-q" id="testQuestion">Soru?</div>
+      <div class="test-grid" id="testOptions"></div>
+    </div>
+    <div class="test-feedback" id="testFeedback"></div>
+    <button class="btn-primary hidden" id="btnNextTest" onclick="nextTest()">Devam →</button>
+  </div>
+
+  <!-- SAHNE BİTİŞ -->
+  <div id="phase-done" class="hidden">
+    <div class="scene-done-card">
+      <svg class="done-char-svg" id="doneCharSvg" viewBox="0 0 120 140"></svg>
+      <div class="done-scene-title" id="doneSceneTitle">Harika!</div>
+      <div class="done-scene-score" id="doneSceneScore">30 / 30 puan</div>
+      <div class="done-scene-stars" id="doneSceneStars">⭐⭐⭐</div>
+      <button class="btn-next-scene" onclick="finishScene()">Devam Et 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ EKRAN: PDF YÜKLEME ══════════════ -->
+<div id="screen-pdf" class="screen hidden" style="padding-top:20px">
+  <button class="home-btn" onclick="showScreen('screen-map')">← Haritaya Dön</button>
+  <div class="pdf-header">
+    <h2>📄 PDF'den Kelime Ekle</h2>
+    <p>Kitap sayfasını yükle, kelimeler otomatik çıkarılsın</p>
+  </div>
+
+  <div class="pdf-upload-area" id="pdfUploadArea" onclick="document.getElementById('pdfFileInput').click()">
+    <div class="pdf-upload-icon">📚</div>
+    <div class="pdf-upload-text">PDF veya Resim Yükle</div>
+    <div class="pdf-upload-sub">Tıkla veya sürükle bırak • PDF, JPG, PNG</div>
+    <input type="file" id="pdfFileInput" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleFileUpload(event)">
+  </div>
+
+  <div class="pdf-status" id="pdfStatus">📖 Dosya yüklemek için yukarıya tıklayın</div>
+
+  <div class="pdf-preview hidden" id="pdfPreview">
+    <h3>🔍 Çıkarılan Kelimeler — Düzenleyebilirsin</h3>
+    <div id="pdfWordList"></div>
+  </div>
+
+  <div class="pdf-scene-select hidden" id="pdfSceneSelect">
+    <label>Bu kelimeleri hangi sahneye ekleyelim?</label>
+    <select id="pdfSceneDropdown"></select>
+  </div>
+
+  <button class="btn-pdf-save hidden" id="btnPdfSave" onclick="savePdfWords()">✅ Kelimeleri Kaydet</button>
+  <button class="btn-pdf-secondary hidden" id="btnPdfReset" onclick="resetPdf()">🔄 Yeni Dosya Yükle</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// SVG TANIMLAMALARI
+// ════════════════════════════════════════════════════════════
+const TUNA_SVG = `
+  <ellipse cx="60" cy="33" rx="27" ry="11" fill="#3d2b1f"/>
+  <ellipse cx="60" cy="47" rx="26" ry="27" fill="#f5c5a3"/>
+  <ellipse cx="34" cy="47" rx="6" ry="8" fill="#f5c5a3"/>
+  <ellipse cx="86" cy="47" rx="6" ry="8" fill="#f5c5a3"/>
+  <ellipse cx="50" cy="43" rx="5" ry="6" fill="#fff"/>
+  <ellipse cx="70" cy="43" rx="5" ry="6" fill="#fff"/>
+  <circle cx="51" cy="44" r="3.5" fill="#2c1a0e"/>
+  <circle cx="71" cy="44" r="3.5" fill="#2c1a0e"/>
+  <circle cx="52" cy="43" r="1.2" fill="#fff"/>
+  <circle cx="72" cy="43" r="1.2" fill="#fff"/>
+  <path d="M45 37 Q50 34 55 37" stroke="#3d2b1f" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M65 37 Q70 34 75 37" stroke="#3d2b1f" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M52 57 Q60 64 68 57" stroke="#c07850" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <rect x="52" y="72" width="16" height="10" fill="#f5c5a3"/>
+  <path d="M34 72 Q30 112 28 136 L92 136 Q90 112 86 72 Q73 79 60 79 Q47 79 34 72Z" fill="#1a237e"/>
+  <rect x="28" y="102" width="64" height="6" fill="#fdd835" rx="2"/>
+  <text x="60" y="96" text-anchor="middle" font-family="Arial" font-size="13" fill="#fff" font-weight="bold">10</text>
+  <path d="M34 72 Q18 86 20 106" stroke="#1a237e" stroke-width="13" fill="none" stroke-linecap="round"/>
+  <path d="M86 72 Q102 86 100 106" stroke="#1a237e" stroke-width="13" fill="none" stroke-linecap="round"/>
+  <circle cx="20" cy="108" r="7" fill="#f5c5a3"/>
+  <circle cx="100" cy="108" r="7" fill="#f5c5a3"/>
+  <circle cx="74" cy="83" r="8" fill="#0288d1"/>
+  <text x="74" y="87" text-anchor="middle" font-size="9" fill="#fff">🚀</text>
+`;
+
+const ADA_SVG = `
+  <circle cx="60" cy="16" r="14" fill="#5a2d0c"/>
+  <circle cx="60" cy="10" r="6" fill="#f48fb1"/>
+  <circle cx="60" cy="10" r="4" fill="#fff"/>
+  <ellipse cx="60" cy="23" rx="17" ry="5" fill="#5a2d0c"/>
+  <ellipse cx="60" cy="47" rx="24" ry="26" fill="#fde8d8"/>
+  <ellipse cx="36" cy="47" rx="5.5" ry="7" fill="#fde8d8"/>
+  <ellipse cx="84" cy="47" rx="5.5" ry="7" fill="#fde8d8"/>
+  <ellipse cx="50" cy="43" rx="6" ry="7" fill="#fff"/>
+  <ellipse cx="70" cy="43" rx="6" ry="7" fill="#fff"/>
+  <circle cx="51" cy="44" r="4" fill="#5d3a1a"/>
+  <circle cx="71" cy="44" r="4" fill="#5d3a1a"/>
+  <circle cx="52.5" cy="42.5" r="1.5" fill="#fff"/>
+  <circle cx="72.5" cy="42.5" r="1.5" fill="#fff"/>
+  <line x1="45" y1="37" x2="43" y2="34" stroke="#5d3a1a" stroke-width="1.5"/>
+  <line x1="50" y1="36" x2="49" y2="33" stroke="#5d3a1a" stroke-width="1.5"/>
+  <line x1="55" y1="37" x2="55" y2="34" stroke="#5d3a1a" stroke-width="1.5"/>
+  <line x1="65" y1="37" x2="65" y2="34" stroke="#5d3a1a" stroke-width="1.5"/>
+  <line x1="70" y1="36" x2="71" y2="33" stroke="#5d3a1a" stroke-width="1.5"/>
+  <line x1="75" y1="37" x2="77" y2="34" stroke="#5d3a1a" stroke-width="1.5"/>
+  <ellipse cx="44" cy="53" rx="7" ry="4" fill="#f48fb1" opacity="0.3"/>
+  <ellipse cx="76" cy="53" rx="7" ry="4" fill="#f48fb1" opacity="0.3"/>
+  <path d="M45 37 Q50 34 55 36" stroke="#8B4513" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M65 36 Q70 34 75 37" stroke="#8B4513" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M53 58 Q60 65 67 58" stroke="#e07090" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <rect x="53" y="71" width="14" height="10" fill="#fde8d8"/>
+  <path d="M38 78 L82 78 L78 100 L42 100 Z" fill="#e91e8c"/>
+  <ellipse cx="60" cy="106" rx="36" ry="15" fill="#f48fb1" opacity="0.85"/>
+  <ellipse cx="60" cy="103" rx="31" ry="12" fill="#f8bbd0"/>
+  <ellipse cx="60" cy="100" rx="26" ry="10" fill="#fce4ec"/>
+  <path d="M38 78 Q22 89 24 109" stroke="#e91e8c" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <path d="M82 78 Q98 89 96 109" stroke="#e91e8c" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <circle cx="24" cy="111" r="6.5" fill="#fde8d8"/>
+  <circle cx="96" cy="111" r="6.5" fill="#fde8d8"/>
+  <line x1="60" y1="78" x2="60" y2="91" stroke="#ffd54f" stroke-width="2.5"/>
+  <circle cx="60" cy="95" r="8" fill="#ffd54f"/>
+  <circle cx="60" cy="95" r="5.5" fill="#f9a825"/>
+  <text x="60" y="98" text-anchor="middle" font-size="7" fill="#fff" font-weight="bold">★</text>
+`;
+
+function setSvg(id, player) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = player === 'tuna' ? TUNA_SVG : ADA_SVG;
+}
+
+// ════════════════════════════════════════════════════════════
+// SAHNE VERİLERİ
+// ════════════════════════════════════════════════════════════
+const SCENES = [
+  {
+    id: 'morning',
+    icon: '🌅',
+    name: 'Sabah Rutini',
+    words: [
+      { emoji:'☀️', en:'morning',   tr:'sabah' },
+      { emoji:'🛏️', en:'wake up',   tr:'uyan' },
+      { emoji:'🍳', en:'breakfast', tr:'kahvaltı' },
+      { emoji:'🥛', en:'milk',      tr:'süt' },
+      { emoji:'🎒', en:'bag',       tr:'çanta' },
+      { emoji:'🚪', en:'goodbye',   tr:'hoşça kal' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'ANNE', en:'Good morning! Wake up!',          tr:'Günaydın! Uyan!' },
+      { side:'right', speaker:'SEN',  en:'Good morning, Mom!',              tr:'Günaydın, Anne!' },
+      { side:'left',  speaker:'ANNE', en:'Are you hungry?',                 tr:'Açmış mısın?' },
+      { side:'right', speaker:'SEN',  en:'Yes! I want breakfast please.',   tr:'Evet! Kahvaltı istiyorum lütfen.' },
+      { side:'left',  speaker:'ANNE', en:'Milk or juice?',                  tr:'Süt mü, meyve suyu mu?' },
+      { side:'right', speaker:'SEN',  en:'Milk please. Thank you!',         tr:'Süt lütfen. Teşekkürler!' },
+      { side:'left',  speaker:'ANNE', en:'Is your bag ready?',              tr:'Çantanız hazır mı?' },
+      { side:'right', speaker:'SEN',  en:'Yes! Goodbye Mom, see you later!', tr:'Evet! Hoşça kal Anne, görüşürüz!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Good morning, Mom!','Good night!','Thank you!'], correct:0 },
+      { step:3, options:['Yes! I want breakfast please.','I am tired.','No thanks.'], correct:0 },
+      { step:5, options:['Milk please. Thank you!','Juice and cookies.','I am not thirsty.'], correct:0 },
+      { step:7, options:['Yes! Goodbye Mom, see you later!','Wait for me!','I am sleeping.'], correct:0 },
+    ],
+    test: [
+      { q:'Sabah annene nasıl selam verirsin?', opts:['Good morning, Mom!','Good night!','Goodbye!','Wake up!'], correct:0 },
+      { q:'"Kahvaltı istiyorum" İngilizcesi?', opts:['I want dinner.','I want breakfast.','I am full.','Let us sleep.'], correct:1 },
+      { q:'"Süt lütfen" İngilizcesi?', opts:['Juice please.','Water please.','Milk please.','Coffee please.'], correct:2 },
+      { q:'Evden çıkarken ne dersin?', opts:['Wake up!','Good morning!','Goodbye! See you later!','I am hungry.'], correct:2 },
+    ]
+  },
+  {
+    id: 'school',
+    icon: '🏫',
+    name: 'Okulda Bir Gün',
+    words: [
+      { emoji:'✏️', en:'pencil',  tr:'kalem' },
+      { emoji:'📚', en:'book',    tr:'kitap' },
+      { emoji:'🖊️', en:'write',   tr:'yaz' },
+      { emoji:'📖', en:'read',    tr:'oku' },
+      { emoji:'🤝', en:'friend',  tr:'arkadaş' },
+      { emoji:'🍎', en:'teacher', tr:'öğretmen' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Good morning class! Sit down please.', tr:'Günaydın sınıf! Oturun lütfen.' },
+      { side:'right', speaker:'SEN',      en:'Good morning teacher!',                tr:'Günaydın öğretmenim!' },
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Open your books please.',              tr:'Kitaplarınızı açın lütfen.' },
+      { side:'right', speaker:'SEN',      en:'Which page please?',                   tr:'Kaçıncı sayfa lütfen?' },
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Page ten. Now write your name.',       tr:'On. Şimdi adını yaz.' },
+      { side:'right', speaker:'SEN',      en:'Can I borrow a pencil please?',        tr:'Bir kalem ödünç alabilir miyim?' },
+      { side:'left',  speaker:'ARKADAŞ', en:'Sure! Here you go.',                   tr:'Tabii! Al bakalım.' },
+      { side:'right', speaker:'SEN',      en:'Thank you, friend!',                   tr:'Teşekkürler, arkadaş!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Good morning teacher!','Good night!','See you!'], correct:0 },
+      { step:3, options:['Which page please?','I am tired.','Let us go home.'], correct:0 },
+      { step:5, options:['Can I borrow a pencil please?','I want to sleep.','Where is my bag?'], correct:0 },
+      { step:7, options:['Thank you, friend!','Goodbye teacher.','I am hungry.'], correct:0 },
+    ],
+    test: [
+      { q:'"Kalem" İngilizcesi?', opts:['Book','Pencil','Table','Chair'], correct:1 },
+      { q:'"Öğretmenim" İngilizcesi?', opts:['My friend','My mother','My teacher','My father'], correct:2 },
+      { q:'Öğretmene nasıl selam verirsin?', opts:['Good night teacher!','Good morning teacher!','Goodbye teacher!','Wake up!'], correct:1 },
+      { q:'"Teşekkürler arkadaş" İngilizcesi?', opts:['Sorry friend.','Hello friend.','Thank you, friend!','Goodbye friend.'], correct:2 },
+    ]
+  },
+  {
+    id: 'market',
+    icon: '🛒',
+    name: 'Markette',
+    words: [
+      { emoji:'🍎', en:'apple',    tr:'elma' },
+      { emoji:'🥖', en:'bread',    tr:'ekmek' },
+      { emoji:'💰', en:'money',    tr:'para' },
+      { emoji:'🛒', en:'shopping', tr:'alışveriş' },
+      { emoji:'🧃', en:'juice',    tr:'meyve suyu' },
+      { emoji:'🍫', en:'chocolate',tr:'çikolata' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'KASIYER', en:'Hello! Can I help you?',          tr:'Merhaba! Yardımcı olabilir miyim?' },
+      { side:'right', speaker:'SEN',     en:'Yes please. I want some apples.', tr:'Evet lütfen. Biraz elma istiyorum.' },
+      { side:'left',  speaker:'KASIYER', en:'How many apples?',                tr:'Kaç tane elma?' },
+      { side:'right', speaker:'SEN',     en:'Three apples please.',             tr:'Üç elma lütfen.' },
+      { side:'left',  speaker:'KASIYER', en:'Anything else?',                  tr:'Başka bir şey?' },
+      { side:'right', speaker:'SEN',     en:'One bread and one juice please.',  tr:'Bir ekmek ve bir meyve suyu lütfen.' },
+      { side:'left',  speaker:'KASIYER', en:'That is five lira please.',        tr:'Bu beş lira lütfen.' },
+      { side:'right', speaker:'SEN',     en:'Here you go. Thank you!',          tr:'Al buyurun. Teşekkürler!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Yes please. I want some apples.','No thank you.','I do not know.'], correct:0 },
+      { step:3, options:['Three apples please.','One apple.','Ten apples!'], correct:0 },
+      { step:5, options:['One bread and one juice please.','Nothing else.','I want chocolate!'], correct:0 },
+      { step:7, options:['Here you go. Thank you!','Keep the change.','I have no money.'], correct:0 },
+    ],
+    test: [
+      { q:'"Elma" İngilizcesi?', opts:['Orange','Banana','Apple','Grape'], correct:2 },
+      { q:'"Ekmek" İngilizcesi?', opts:['Bread','Milk','Butter','Cheese'], correct:0 },
+      { q:'Markette ne demek istersin?', opts:['I want some apples.','Wake up!','Good morning!','See you later!'], correct:0 },
+      { q:'"Para" İngilizcesi?', opts:['Market','Shopping','Bag','Money'], correct:3 },
+    ]
+  },
+  {
+    id: 'dinner',
+    icon: '🍽️',
+    name: 'Yemek Masasında',
+    words: [
+      { emoji:'🍽️', en:'dinner',   tr:'akşam yemeği' },
+      { emoji:'🥄', en:'spoon',    tr:'kaşık' },
+      { emoji:'🍴', en:'fork',     tr:'çatal' },
+      { emoji:'🧂', en:'salt',     tr:'tuz' },
+      { emoji:'🥗', en:'salad',    tr:'salata' },
+      { emoji:'😋', en:'delicious',tr:'lezzetli' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'ANNE', en:'Dinner is ready! Come to the table.', tr:'Akşam yemeği hazır! Masaya gelin.' },
+      { side:'right', speaker:'SEN',  en:'Coming! It smells delicious!',        tr:'Geliyorum! Çok lezzetli kokuyor!' },
+      { side:'left',  speaker:'ANNE', en:'We have soup and salad tonight.',      tr:'Bu akşam çorba ve salatamız var.' },
+      { side:'right', speaker:'SEN',  en:'Can I have a spoon please?',           tr:'Bir kaşık alabilir miyim lütfen?' },
+      { side:'left',  speaker:'BABA', en:'Here is the salt too.',                tr:'İşte tuz da.' },
+      { side:'right', speaker:'SEN',  en:'Thank you Dad. This is delicious!',    tr:'Teşekkürler Baba. Bu çok lezzetli!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Coming! It smells delicious!','I am not hungry.','Let me sleep.'], correct:0 },
+      { step:3, options:['Can I have a spoon please?','Give me the TV remote.','I want dessert.'], correct:0 },
+      { step:5, options:['Thank you Dad. This is delicious!','I do not like it.','More please!'], correct:0 },
+    ],
+    test: [
+      { q:'"Kaşık" İngilizcesi?', opts:['Fork','Spoon','Knife','Plate'], correct:1 },
+      { q:'"Lezzetli" İngilizcesi?', opts:['Beautiful','Delicious','Wonderful','Nice'], correct:1 },
+      { q:'"Akşam yemeği hazır" İngilizcesi?', opts:['Breakfast is ready!','Lunch is ready!','Dinner is ready!','Supper is gone!'], correct:2 },
+      { q:'"Salata" İngilizcesi?', opts:['Soup','Bread','Salad','Salt'], correct:2 },
+    ]
+  },
+  {
+    id: 'flowers',
+    icon: '🌸',
+    name: 'Çiçekler ve Bitkiler',
+    words: [
+      { emoji:'🌸', en:'flower',  tr:'çiçek' },
+      { emoji:'🌹', en:'rose',    tr:'gül' },
+      { emoji:'🌿', en:'leaf',    tr:'yaprak' },
+      { emoji:'🌱', en:'plant',   tr:'bitki' },
+      { emoji:'💧', en:'water',   tr:'su' },
+      { emoji:'☀️', en:'sunlight',tr:'güneş ışığı' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'ANNE', en:'Look at these beautiful flowers in the garden!',   tr:'Bahçedeki bu güzel çiçeklere bak!' },
+      { side:'right', speaker:'SEN',  en:'Wow! What is that red flower called?',             tr:'Vay be! O kırmızı çiçeğin adı ne?' },
+      { side:'left',  speaker:'ANNE', en:'That is a rose. Roses smell wonderful!',           tr:'O bir gül. Güller muhteşem kokar!' },
+      { side:'right', speaker:'SEN',  en:'Can I smell it? Oh, it smells so good!',           tr:'Koklayabilir miyim? Oh, çok güzel kokuyor!' },
+      { side:'left',  speaker:'ANNE', en:'Plants need water and sunlight to grow.',          tr:'Bitkiler büyümek için su ve güneş ışığına ihtiyaç duyar.' },
+      { side:'right', speaker:'SEN',  en:'Can I water the flowers today?',                   tr:'Bugün çiçekleri sulayabilir miyim?' },
+      { side:'left',  speaker:'ANNE', en:'Of course! Here is the watering can.',             tr:'Tabii ki! İşte sulama kabı.' },
+      { side:'right', speaker:'SEN',  en:'I will take good care of our flowers, Mom!',       tr:'Çiçeklerimize iyi bakacağım Anne!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Wow! What is that red flower called?','I do not like flowers.','Let us go inside.'], correct:0 },
+      { step:3, options:['Can I smell it? Oh, it smells so good!','It smells bad.','I do not want to.'], correct:0 },
+      { step:5, options:['Can I water the flowers today?','Plants are boring.','Let us play inside.'], correct:0 },
+      { step:7, options:['I will take good care of our flowers, Mom!','Okay whatever.','Can we go now?'], correct:0 },
+    ],
+    test: [
+      { q:'"Çiçek" İngilizcesi?', opts:['Tree','Flower','Leaf','Grass'], correct:1 },
+      { q:'"Yaprak" İngilizcesi?', opts:['Branch','Root','Leaf','Stem'], correct:2 },
+      { q:'"Bitki" İngilizcesi?', opts:['Animal','Flower','Plant','Tree'], correct:2 },
+      { q:'Bitkiler büyümek için neye ihtiyaç duyar?', opts:['Sand and wind','Water and sunlight','Ice and snow','Darkness and cold'], correct:1 },
+    ]
+  },
+  {
+    id: 'trees',
+    icon: '🌳',
+    name: 'Ağaçlar ve Orman',
+    words: [
+      { emoji:'🌳', en:'tree',    tr:'ağaç' },
+      { emoji:'🌲', en:'forest',  tr:'orman' },
+      { emoji:'🍂', en:'autumn',  tr:'sonbahar' },
+      { emoji:'🐦', en:'bird',    tr:'kuş' },
+      { emoji:'🍎', en:'fruit',   tr:'meyve' },
+      { emoji:'🌰', en:'seed',    tr:'tohum' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'DEDE', en:'Look at that big tree over there!',             tr:'Şuradaki o büyük ağaca bak!' },
+      { side:'right', speaker:'SEN',  en:'Wow! It is so tall! What kind of tree is it?',  tr:'Vay be! Çok uzun! Ne tür bir ağaç bu?' },
+      { side:'left',  speaker:'DEDE', en:'It is an apple tree. In autumn it has fruit.',  tr:'Bu bir elma ağacı. Sonbaharda meyvesi olur.' },
+      { side:'right', speaker:'SEN',  en:'I can see a bird sitting on the branch!',       tr:'Dalda oturan bir kuş görüyorum!' },
+      { side:'left',  speaker:'DEDE', en:'Yes! Birds love trees. They build nests there.', tr:'Evet! Kuşlar ağaçları sever. Oraya yuva yaparlar.' },
+      { side:'right', speaker:'SEN',  en:'How does a tree grow from a tiny seed?',        tr:'Bir ağaç küçük bir tohumdan nasıl büyür?' },
+      { side:'left',  speaker:'DEDE', en:'The seed needs soil, water and sunlight.',      tr:'Tohum toprağa, suya ve güneşe ihtiyaç duyar.' },
+      { side:'right', speaker:'SEN',  en:'Nature is amazing, Grandpa! I love forests!',  tr:'Doğa inanılmaz Dede! Ormanları seviyorum!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Wow! It is so tall! What kind of tree is it?','I do not care.','Let us go home.'], correct:0 },
+      { step:3, options:['I can see a bird sitting on the branch!','I see nothing.','It is boring.'], correct:0 },
+      { step:5, options:['How does a tree grow from a tiny seed?','Trees are boring.','Can we go now?'], correct:0 },
+      { step:7, options:['Nature is amazing, Grandpa! I love forests!','Whatever.','I am hungry.'], correct:0 },
+    ],
+    test: [
+      { q:'"Ağaç" İngilizcesi?', opts:['Flower','Grass','Tree','Bush'], correct:2 },
+      { q:'"Orman" İngilizcesi?', opts:['Park','Garden','Forest','Field'], correct:2 },
+      { q:'"Tohum" İngilizcesi?', opts:['Leaf','Seed','Root','Branch'], correct:1 },
+      { q:'"Kuş" İngilizcesi?', opts:['Fish','Bird','Frog','Bee'], correct:1 },
+    ]
+  },
+  {
+    id: 'animals',
+    icon: '🐾',
+    name: 'Hayvanlar',
+    words: [
+      { emoji:'🐶', en:'dog',      tr:'köpek' },
+      { emoji:'🐱', en:'cat',      tr:'kedi' },
+      { emoji:'🐘', en:'elephant', tr:'fil' },
+      { emoji:'🦁', en:'lion',     tr:'aslan' },
+      { emoji:'🐬', en:'dolphin',  tr:'yunus' },
+      { emoji:'🦋', en:'butterfly',tr:'kelebek' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Today we are learning about animals!',          tr:'Bugün hayvanları öğreniyoruz!' },
+      { side:'right', speaker:'SEN',      en:'I love animals! My favourite is the dolphin.',  tr:'Hayvanları seviyorum! En sevdiğim yunus.' },
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Dolphins are very smart animals.',              tr:'Yunuslar çok zeki hayvanlardır.' },
+      { side:'right', speaker:'SEN',      en:'Do dolphins talk to each other?',               tr:'Yunuslar birbirleriyle konuşur mu?' },
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Yes! They make special sounds to communicate.', tr:'Evet! İletişim kurmak için özel sesler çıkarırlar.' },
+      { side:'right', speaker:'SEN',      en:'What is the biggest animal in the world?',      tr:'Dünyanın en büyük hayvanı nedir?' },
+      { side:'left',  speaker:'ÖĞRETMEN', en:'The blue whale is the biggest animal!',         tr:'Mavi balina en büyük hayvandır!' },
+      { side:'right', speaker:'SEN',      en:'Amazing! I want to learn more about animals!',  tr:'İnanılmaz! Hayvanlar hakkında daha fazla öğrenmek istiyorum!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['I love animals! My favourite is the dolphin.','Animals are scary.','I do not like animals.'], correct:0 },
+      { step:3, options:['Do dolphins talk to each other?','I am bored.','Can we go outside?'], correct:0 },
+      { step:5, options:['What is the biggest animal in the world?','I already know.','This is hard.'], correct:0 },
+      { step:7, options:['Amazing! I want to learn more about animals!','Okay I am done.','Can I go home?'], correct:0 },
+    ],
+    test: [
+      { q:'"Fil" İngilizcesi?', opts:['Lion','Tiger','Elephant','Giraffe'], correct:2 },
+      { q:'"Kelebek" İngilizcesi?', opts:['Bee','Butterfly','Dragonfly','Moth'], correct:1 },
+      { q:'"Aslan" İngilizcesi?', opts:['Tiger','Cheetah','Leopard','Lion'], correct:3 },
+      { q:'Dünyanın en büyük hayvanı hangisi?', opts:['Elephant','Whale shark','Blue whale','Giraffe'], correct:2 },
+    ]
+  },
+  {
+    id: 'weather',
+    icon: '⛅',
+    name: 'Hava Durumu',
+    words: [
+      { emoji:'☀️', en:'sunny',   tr:'güneşli' },
+      { emoji:'🌧️', en:'rainy',   tr:'yağmurlu' },
+      { emoji:'❄️', en:'snowy',   tr:'karlı' },
+      { emoji:'💨', en:'windy',   tr:'rüzgarlı' },
+      { emoji:'⛅', en:'cloudy',  tr:'bulutlu' },
+      { emoji:'🌈', en:'rainbow', tr:'gökkuşağı' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'BABA', en:'Good morning! Look outside, it is raining.',    tr:'Günaydın! Dışarıya bak, yağmur yağıyor.' },
+      { side:'right', speaker:'SEN',  en:'Oh no! I wanted to play outside today.',        tr:'Of! Bugün dışarıda oynamak istiyordum.' },
+      { side:'left',  speaker:'BABA', en:'Do not worry. Rain is good for the plants!',   tr:'Merak etme. Yağmur bitkiler için iyidir!' },
+      { side:'right', speaker:'SEN',  en:'Will it be sunny tomorrow?',                   tr:'Yarın güneşli olacak mı?' },
+      { side:'left',  speaker:'BABA', en:'Yes! And maybe we will see a rainbow!',        tr:'Evet! Ve belki gökkuşağı göreceğiz!' },
+      { side:'right', speaker:'SEN',  en:'I love rainbows! How many colours are there?', tr:'Gökkuşaklarını seviyorum! Kaç renk var?' },
+      { side:'left',  speaker:'BABA', en:'Seven colours! Red, orange, yellow, green, blue, indigo, violet.', tr:'Yedi renk! Kırmızı, turuncu, sarı, yeşil, mavi, çivit, mor.' },
+      { side:'right', speaker:'SEN',  en:'Wow! I will draw a rainbow today!',            tr:'Vay be! Bugün gökkuşağı çizeceğim!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Oh no! I wanted to play outside today.','Good.','I do not care.'], correct:0 },
+      { step:3, options:['Will it be sunny tomorrow?','Rain is bad.','I want to sleep.'], correct:0 },
+      { step:5, options:['I love rainbows! How many colours are there?','Rainbows are boring.','I already know.'], correct:0 },
+      { step:7, options:['Wow! I will draw a rainbow today!','Whatever.','I am tired.'], correct:0 },
+    ],
+    test: [
+      { q:'"Güneşli" İngilizcesi?', opts:['Cloudy','Windy','Rainy','Sunny'], correct:3 },
+      { q:'"Gökkuşağı" İngilizcesi?', opts:['Sunshine','Rainbow','Lightning','Cloud'], correct:1 },
+      { q:'"Karlı" İngilizcesi?', opts:['Icy','Foggy','Snowy','Windy'], correct:2 },
+      { q:'Gökkuşağında kaç renk var?', opts:['Five','Six','Seven','Eight'], correct:2 },
+    ]
+  },
+  {
+    id: 'earth',
+    icon: '🌍',
+    name: 'Dünyamız',
+    words: [
+      { emoji:'🌍', en:'earth',    tr:'dünya' },
+      { emoji:'🌊', en:'ocean',    tr:'okyanus' },
+      { emoji:'🏔️', en:'mountain', tr:'dağ' },
+      { emoji:'♻️', en:'recycle',  tr:'geri dönüştür' },
+      { emoji:'🌿', en:'nature',   tr:'doğa' },
+      { emoji:'💚', en:'protect',  tr:'koru' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Our Earth is a very special planet.',          tr:'Dünyamız çok özel bir gezegen.' },
+      { side:'right', speaker:'SEN',      en:'Why is Earth special?',                        tr:'Dünya neden özel?' },
+      { side:'left',  speaker:'ÖĞRETMEN', en:'It has water, air and life! No other planet has these.', tr:'Su, hava ve canlılar var! Başka hiçbir gezegende bunlar yok.' },
+      { side:'right', speaker:'SEN',      en:'So we must protect our Earth!',                tr:'O zaman Dünyamızı korumalıyız!' },
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Exactly! We can recycle and save water.',      tr:'Kesinlikle! Geri dönüştürebilir ve su tasarrufu yapabiliriz.' },
+      { side:'right', speaker:'SEN',      en:'I always turn off the tap when I brush my teeth!', tr:'Diş fırçalarken her zaman musluğu kapatıyorum!' },
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Wonderful! You are a great Earth protector!', tr:'Harika! Sen harika bir Dünya koruyucususun!' },
+      { side:'right', speaker:'SEN',      en:'I love our Earth! I will always protect it!',  tr:'Dünyamızı seviyorum! Onu hep koruyacağım!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Why is Earth special?','I already know.','It is not special.'], correct:0 },
+      { step:3, options:['So we must protect our Earth!','Whatever.','I do not care.'], correct:0 },
+      { step:5, options:['I always turn off the tap when I brush my teeth!','I never do that.','That is hard.'], correct:0 },
+      { step:7, options:['I love our Earth! I will always protect it!','Okay.','Can we go now?'], correct:0 },
+    ],
+    test: [
+      { q:'"Okyanus" İngilizcesi?', opts:['River','Lake','Sea','Ocean'], correct:3 },
+      { q:'"Dağ" İngilizcesi?', opts:['Hill','Valley','Mountain','Forest'], correct:2 },
+      { q:'"Geri dönüştür" İngilizcesi?', opts:['Reuse','Reduce','Recycle','Repair'], correct:2 },
+      { q:'"Doğa" İngilizcesi?', opts:['Science','Nature','Culture','World'], correct:1 },
+    ]
+  },
+  {
+    id: 'seasons',
+    icon: '🌈',
+    name: 'Mevsimler',
+    words: [
+      { emoji:'🌸', en:'spring', tr:'ilkbahar' },
+      { emoji:'☀️', en:'summer', tr:'yaz' },
+      { emoji:'🍂', en:'autumn', tr:'sonbahar' },
+      { emoji:'❄️', en:'winter', tr:'kış' },
+      { emoji:'🌡️', en:'hot',    tr:'sıcak' },
+      { emoji:'🥶', en:'cold',   tr:'soğuk' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'ANNE', en:'What is your favourite season?',                tr:'En sevdiğin mevsim hangisi?' },
+      { side:'right', speaker:'SEN',  en:'I love summer! It is hot and we swim!',        tr:'Yazı seviyorum! Sıcak ve yüzüyoruz!' },
+      { side:'left',  speaker:'ANNE', en:'I love spring. The flowers bloom and it is warm.', tr:'Ben ilkbaharı seviyorum. Çiçekler açar ve ılık olur.' },
+      { side:'right', speaker:'SEN',  en:'What happens in autumn?',                      tr:'Sonbaharda ne olur?' },
+      { side:'left',  speaker:'ANNE', en:'The leaves change colour and fall from the trees.', tr:'Yapraklar renk değiştirir ve ağaçlardan düşer.' },
+      { side:'right', speaker:'SEN',  en:'And in winter it snows! I love making snowballs!', tr:'Kışın kar yağar! Kartopu yapmayı seviyorum!' },
+      { side:'left',  speaker:'ANNE', en:'Every season is beautiful in its own way.',    tr:'Her mevsim kendi güzelliğiyle güzeldir.' },
+      { side:'right', speaker:'SEN',  en:'You are right Mom! I love all four seasons!',  tr:'Haklısın Anne! Dört mevsimi de seviyorum!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['I love summer! It is hot and we swim!','I do not have a favourite.','Seasons are boring.'], correct:0 },
+      { step:3, options:['What happens in autumn?','I know already.','I do not care.'], correct:0 },
+      { step:5, options:['And in winter it snows! I love making snowballs!','Winter is too cold.','I do not like snow.'], correct:0 },
+      { step:7, options:['You are right Mom! I love all four seasons!','Whatever.','Can I go play now?'], correct:0 },
+    ],
+    test: [
+      { q:'"İlkbahar" İngilizcesi?', opts:['Summer','Autumn','Spring','Winter'], correct:2 },
+      { q:'"Kış" İngilizcesi?', opts:['Spring','Summer','Autumn','Winter'], correct:3 },
+      { q:'"Sıcak" İngilizcesi?', opts:['Warm','Hot','Cold','Cool'], correct:1 },
+      { q:'Kaç mevsim vardır?', opts:['Two','Three','Four','Five'], correct:2 },
+    ]
+  },
+  {
+    id: 'space',
+    icon: '🚀',
+    name: '🚀 Uzayda Macera (Tuna)',
+    words: [
+      { emoji:'🚀', en:'rocket',   tr:'roket' },
+      { emoji:'⭐', en:'star',     tr:'yıldız' },
+      { emoji:'🌍', en:'planet',   tr:'gezegen' },
+      { emoji:'👨‍🚀', en:'astronaut',tr:'astronot' },
+      { emoji:'🌙', en:'moon',     tr:'ay' },
+      { emoji:'🔭', en:'telescope',tr:'teleskop' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'MİSYON KONTROl', en:'Astronaut Tuna, ready for launch?',  tr:'Astronot Tuna, kalkışa hazır mısın?' },
+      { side:'right', speaker:'TUNA',            en:'Yes! I am ready for launch!',        tr:'Evet! Kalkışa hazırım!' },
+      { side:'left',  speaker:'MİSYON KONTROL', en:'Look! You can see three stars.',      tr:'Bak! Üç yıldız görebilirsin.' },
+      { side:'right', speaker:'TUNA',            en:'Wow! And I can see the moon too!',   tr:'Vay canına! Ayı da görebiliyorum!' },
+      { side:'left',  speaker:'MİSYON KONTROL', en:'Which planet do you want to visit?', tr:'Hangi gezegeni ziyaret etmek istiyorsun?' },
+      { side:'right', speaker:'TUNA',            en:'I want to go to the red planet!',    tr:'Kırmızı gezegene gitmek istiyorum!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Yes! I am ready for launch!','I am scared.','Wait for me.'], correct:0 },
+      { step:3, options:['Wow! And I can see the moon too!','I see nothing.','It is dark.'], correct:0 },
+      { step:5, options:['I want to go to the red planet!','I want to go home.','I am tired.'], correct:0 },
+    ],
+    test: [
+      { q:'"Roket" İngilizcesi?', opts:['Star','Moon','Rocket','Planet'], correct:2 },
+      { q:'"Astronot" İngilizcesi?', opts:['Pilot','Astronaut','Captain','Driver'], correct:1 },
+      { q:'"Yıldız" İngilizcesi?', opts:['Sun','Cloud','Star','Moon'], correct:2 },
+      { q:'"Gezegen" İngilizcesi?', opts:['Planet','Galaxy','Universe','Star'], correct:0 },
+    ]
+  },
+  {
+    id: 'football',
+    icon: '⚽',
+    name: 'Futbol Sahasında',
+    words: [
+      { emoji:'⚽', en:'ball',    tr:'top' },
+      { emoji:'🥅', en:'goal',    tr:'gol / kale' },
+      { emoji:'🏃', en:'run',     tr:'koş' },
+      { emoji:'👟', en:'kick',    tr:'vur' },
+      { emoji:'🤝', en:'team',    tr:'takım' },
+      { emoji:'🏆', en:'win',     tr:'kazan' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'ARKADAŞ', en:'Hey! Want to play football?',             tr:'Hey! Futbol oynamak ister misin?' },
+      { side:'right', speaker:'TUNA',    en:'Yes! I love football! Let us play!',      tr:'Evet! Futbolu seviyorum! Hadi oynayalım!' },
+      { side:'left',  speaker:'ARKADAŞ', en:'You are on my team. We play together.',  tr:'Senin takımındasın. Birlikte oynayacağız.' },
+      { side:'right', speaker:'TUNA',    en:'Great! I will kick the ball first.',      tr:'Harika! Topu önce ben vuracağım.' },
+      { side:'left',  speaker:'ARKADAŞ', en:'Wow! That was a great kick! Goal!',      tr:'Vay be! Harika bir vuruş! Gol!' },
+      { side:'right', speaker:'TUNA',    en:'Yes! We scored! Our team wins!',          tr:'Evet! Gol attık! Takımımız kazandı!' },
+      { side:'left',  speaker:'ARKADAŞ', en:'You are the best player on the team!',   tr:'Takımın en iyi oyuncususun!' },
+      { side:'right', speaker:'TUNA',    en:'Thank you! Let us play again tomorrow!',  tr:'Teşekkürler! Yarın tekrar oynayalım!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Yes! I love football! Let us play!','I am tired.','Not now.'], correct:0 },
+      { step:3, options:['Great! I will kick the ball first.','I do not want to.','Let us go home.'], correct:0 },
+      { step:5, options:['Yes! We scored! Our team wins!','Oh no!','I missed.'], correct:0 },
+      { step:7, options:['Thank you! Let us play again tomorrow!','Goodbye forever.','I do not like football.'], correct:0 },
+    ],
+    test: [
+      { q:'"Top" İngilizcesi?', opts:['Bat','Ball','Net','Goal'], correct:1 },
+      { q:'"Gol" İngilizcesi?', opts:['Win','Run','Goal','Kick'], correct:2 },
+      { q:'"Takım" İngilizcesi?', opts:['Game','Team','Play','Match'], correct:1 },
+      { q:'"Kazan" İngilizcesi?', opts:['Lose','Draw','Win','Play'], correct:2 },
+    ]
+  },
+  {
+    id: 'grandpa',
+    icon: '👴',
+    name: 'Dede ile',
+    words: [
+      { emoji:'👴', en:'grandpa', tr:'dede' },
+      { emoji:'❤️', en:'love',    tr:'sevgi' },
+      { emoji:'📖', en:'story',   tr:'hikaye' },
+      { emoji:'🌳', en:'garden',  tr:'bahçe' },
+      { emoji:'😄', en:'happy',   tr:'mutlu' },
+      { emoji:'🤗', en:'hug',     tr:'sarıl' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'DEDE', en:'Hello my dear! Come here, give me a hug!',  tr:'Merhaba canım! Gel buraya, sarıl bana!' },
+      { side:'right', speaker:'SEN',  en:'Hello Grandpa! I missed you so much!',       tr:'Merhaba Dede! Seni çok özledim!' },
+      { side:'left',  speaker:'DEDE', en:'I missed you too! How are you today?',       tr:'Ben de seni özledim! Bugün nasılsın?' },
+      { side:'right', speaker:'SEN',  en:'I am very happy! Can you tell me a story?',  tr:'Çok mutluyum! Bana bir hikaye anlatır mısın?' },
+      { side:'left',  speaker:'DEDE', en:'Of course! Let us sit in the garden.',       tr:'Tabii ki! Bahçede oturalım.' },
+      { side:'right', speaker:'SEN',  en:'I love your stories, Grandpa!',              tr:'Hikayelerini seviyorum Dede!' },
+      { side:'left',  speaker:'DEDE', en:'And I love you very much, my dear!',         tr:'Ben de seni çok seviyorum canım!' },
+      { side:'right', speaker:'SEN',  en:'I love you too! You are the best Grandpa!',  tr:'Ben de seni seviyorum! En iyi dedesin!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Hello Grandpa! I missed you so much!','Hi.','Who are you?'], correct:0 },
+      { step:3, options:['I am very happy! Can you tell me a story?','I am bored.','I want to go home.'], correct:0 },
+      { step:5, options:['I love your stories, Grandpa!','Stories are boring.','Let us watch TV.'], correct:0 },
+      { step:7, options:['I love you too! You are the best Grandpa!','Okay bye.','Whatever.'], correct:0 },
+    ],
+    test: [
+      { q:'"Dede" İngilizcesi?', opts:['Grandma','Uncle','Grandpa','Father'], correct:2 },
+      { q:'"Seni çok özledim" İngilizcesi?', opts:['I love you.','I missed you so much!','See you later.','Good morning.'], correct:1 },
+      { q:'"Hikaye" İngilizcesi?', opts:['Song','Story','Game','Book'], correct:1 },
+      { q:'"Mutlu" İngilizcesi?', opts:['Sad','Angry','Happy','Tired'], correct:2 },
+    ]
+  },
+  {
+    id: 'dad',
+    icon: '👨',
+    name: 'Baba ile',
+    words: [
+      { emoji:'👨', en:'father',  tr:'baba' },
+      { emoji:'🚗', en:'car',     tr:'araba' },
+      { emoji:'🎮', en:'game',    tr:'oyun' },
+      { emoji:'💪', en:'strong',  tr:'güçlü' },
+      { emoji:'🏅', en:'proud',   tr:'gururlu' },
+      { emoji:'🌙', en:'bedtime', tr:'uyku vakti' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'BABA', en:'Hey! How was school today?',              tr:'Hey! Bugün okul nasıldı?' },
+      { side:'right', speaker:'SEN',  en:'It was great Dad! I got a good grade!',   tr:'Harikaydı Baba! İyi not aldım!' },
+      { side:'left',  speaker:'BABA', en:'Wonderful! I am so proud of you!',        tr:'Harika! Seninle çok gurur duyuyorum!' },
+      { side:'right', speaker:'SEN',  en:'Thank you Dad! Can we play a game?',      tr:'Teşekkürler Baba! Bir oyun oynayabilir miyiz?' },
+      { side:'left',  speaker:'BABA', en:'Sure! But first finish your homework.',   tr:'Tabii! Ama önce ödevini bitir.' },
+      { side:'right', speaker:'SEN',  en:'Okay! I will do it right now!',           tr:'Tamam! Hemen yapacağım!' },
+      { side:'left',  speaker:'BABA', en:'Good job! Now let us play together.',     tr:'Aferin! Şimdi birlikte oynayalım.' },
+      { side:'right', speaker:'SEN',  en:'You are the best Dad! I love you!',       tr:'En iyi babasın! Seni seviyorum!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['It was great Dad! I got a good grade!','It was boring.','I do not remember.'], correct:0 },
+      { step:3, options:['Thank you Dad! Can we play a game?','Leave me alone.','I want to sleep.'], correct:0 },
+      { step:5, options:['Okay! I will do it right now!','No I will not.','Homework is boring.'], correct:0 },
+      { step:7, options:['You are the best Dad! I love you!','Whatever.','Goodnight.'], correct:0 },
+    ],
+    test: [
+      { q:'"Baba" İngilizcesi?', opts:['Brother','Uncle','Father','Grandpa'], correct:2 },
+      { q:'"Seninle gurur duyuyorum" İngilizcesi?', opts:['I love you.','I am proud of you!','Well done.','Good job.'], correct:1 },
+      { q:'"Araba" İngilizcesi?', opts:['Bus','Bike','Car','Train'], correct:2 },
+      { q:'"Güçlü" İngilizcesi?', opts:['Fast','Smart','Strong','Kind'], correct:2 },
+    ]
+  },
+  {
+    id: 'friend',
+    icon: '👫',
+    name: 'Arkadaşla',
+    words: [
+      { emoji:'👫', en:'friend',  tr:'arkadaş' },
+      { emoji:'🎈', en:'party',   tr:'parti' },
+      { emoji:'🎁', en:'gift',    tr:'hediye' },
+      { emoji:'😂', en:'laugh',   tr:'gül' },
+      { emoji:'🤝', en:'share',   tr:'paylaş' },
+      { emoji:'💌', en:'invite',  tr:'davet et' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'ARKADAŞ', en:'Hi! Do you want to come to my party?',        tr:'Merhaba! Partime gelmek ister misin?' },
+      { side:'right', speaker:'SEN',     en:'Yes! When is your party?',                    tr:'Evet! Parten ne zaman?' },
+      { side:'left',  speaker:'ARKADAŞ', en:'It is on Saturday. We will play games!',      tr:'Cumartesi. Oyunlar oynayacağız!' },
+      { side:'right', speaker:'SEN',     en:'That sounds fun! I will bring a gift.',       tr:'Kulağa eğlenceli geliyor! Hediye getireceğim.' },
+      { side:'left',  speaker:'ARKADAŞ', en:'Thank you! You are my best friend!',          tr:'Teşekkürler! Sen benim en iyi arkadaşımsın!' },
+      { side:'right', speaker:'SEN',     en:'You are my best friend too! See you Saturday!',tr:'Sen de benim en iyi arkadaşımsın! Cumartesi görüşürüz!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Yes! When is your party?','No thanks.','I am busy.'], correct:0 },
+      { step:3, options:['That sounds fun! I will bring a gift.','Parties are boring.','I cannot come.'], correct:0 },
+      { step:5, options:['You are my best friend too! See you Saturday!','Okay bye.','Whatever.'], correct:0 },
+    ],
+    test: [
+      { q:'"Arkadaş" İngilizcesi?', opts:['Family','Teacher','Friend','Neighbor'], correct:2 },
+      { q:'"Hediye" İngilizcesi?', opts:['Cake','Balloon','Gift','Card'], correct:2 },
+      { q:'"Paylaş" İngilizcesi?', opts:['Give','Take','Share','Keep'], correct:2 },
+      { q:'"Parti" İngilizcesi?', opts:['Game','Picnic','Party','Dance'], correct:2 },
+    ]
+  },
+  {
+    id: 'doctor',
+    icon: '🏥',
+    name: 'Doktorda',
+    words: [
+      { emoji:'🏥', en:'doctor',   tr:'doktor' },
+      { emoji:'🤒', en:'sick',     tr:'hasta' },
+      { emoji:'💊', en:'medicine', tr:'ilaç' },
+      { emoji:'🤕', en:'hurt',     tr:'acıyor' },
+      { emoji:'🌡️', en:'fever',   tr:'ateş' },
+      { emoji:'😊', en:'better',   tr:'daha iyi' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'DOKTOR', en:'Hello! What is the problem today?',        tr:'Merhaba! Bugün sorun nedir?' },
+      { side:'right', speaker:'SEN',    en:'I feel sick. My throat hurts.',            tr:'Kendimi hasta hissediyorum. Boğazım acıyor.' },
+      { side:'left',  speaker:'DOKTOR', en:'Let me check. Do you have a fever?',       tr:'Bakayım. Ateşin var mı?' },
+      { side:'right', speaker:'SEN',    en:'Yes, I think I have a fever.',             tr:'Evet, sanırım ateşim var.' },
+      { side:'left',  speaker:'DOKTOR', en:'You need to rest and take this medicine.', tr:'Dinlenmen ve bu ilacı alman lazım.' },
+      { side:'right', speaker:'SEN',    en:'Okay doctor. When will I feel better?',    tr:'Tamam doktor. Ne zaman iyi hissedeceğim?' },
+      { side:'left',  speaker:'DOKTOR', en:'In two days you will feel much better!',   tr:'İki gün içinde çok daha iyi hissedeceksin!' },
+      { side:'right', speaker:'SEN',    en:'Thank you doctor! Goodbye!',               tr:'Teşekkürler doktor! Hoşça kal!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['I feel sick. My throat hurts.','I am fine.','I am hungry.'], correct:0 },
+      { step:3, options:['Yes, I think I have a fever.','No I am fine.','I do not know.'], correct:0 },
+      { step:5, options:['Okay doctor. When will I feel better?','I do not want medicine.','Can I go home?'], correct:0 },
+      { step:7, options:['Thank you doctor! Goodbye!','Whatever.','I am still sick.'], correct:0 },
+    ],
+    test: [
+      { q:'"Hasta" İngilizcesi?', opts:['Tired','Hungry','Sick','Sad'], correct:2 },
+      { q:'"İlaç" İngilizcesi?', opts:['Vitamin','Medicine','Tablet','Pill'], correct:1 },
+      { q:'"Ateş" İngilizcesi?', opts:['Cold','Cough','Fever','Pain'], correct:2 },
+      { q:'"Boğazım acıyor" İngilizcesi?', opts:['My head hurts.','My leg hurts.','My throat hurts.','My arm hurts.'], correct:2 },
+    ]
+  },
+  {
+    id: 'ballet',
+    icon: '🩰',
+    name: '🩰 Bale Dersinde (Ada)',
+    words: [
+      { emoji:'🩰', en:'ballet',  tr:'bale' },
+      { emoji:'🎵', en:'music',   tr:'müzik' },
+      { emoji:'💃', en:'dance',   tr:'dans' },
+      { emoji:'🌹', en:'graceful',tr:'zarif' },
+      { emoji:'👗', en:'costume', tr:'kostüm' },
+      { emoji:'🏅', en:'medal',   tr:'madalya' },
+    ],
+    dialog: [
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Hello Ada! Are you ready to dance?',    tr:'Merhaba Ada! Dans etmeye hazır mısın?' },
+      { side:'right', speaker:'ADA',      en:'Yes! I love ballet!',                   tr:'Evet! Baleyi seviyorum!' },
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Your costume is very beautiful today.', tr:'Bugün kostümün çok güzel.' },
+      { side:'right', speaker:'ADA',      en:'Thank you! I love my pink costume.',    tr:'Teşekkürler! Pembe kostümümü seviyorum.' },
+      { side:'left',  speaker:'ÖĞRETMEN', en:'Now let us listen to the music.',       tr:'Şimdi müziği dinleyelim.' },
+      { side:'right', speaker:'ADA',      en:'I am ready. The music is beautiful!',   tr:'Hazırım. Müzik çok güzel!' },
+    ],
+    dialogOptions: [
+      { step:1, options:['Yes! I love ballet!','I am tired.','Not today.'], correct:0 },
+      { step:3, options:['Thank you! I love my pink costume.','It is old.','I do not like it.'], correct:0 },
+      { step:5, options:['I am ready. The music is beautiful!','I cannot hear it.','It is too loud.'], correct:0 },
+    ],
+    test: [
+      { q:'"Dans" İngilizcesi?', opts:['Sing','Dance','Jump','Run'], correct:1 },
+      { q:'"Müzik" İngilizcesi?', opts:['Movie','Music','Magic','Mask'], correct:1 },
+      { q:'"Kostüm" İngilizcesi?', opts:['Dress','Shoes','Costume','Hat'], correct:2 },
+      { q:'"Zarif" İngilizcesi?', opts:['Graceful','Powerful','Colorful','Joyful'], correct:0 },
+    ]
+  },
+];
+
+// ════════════════════════════════════════════════════════════
+// DURUM
+// ════════════════════════════════════════════════════════════
+let player       = 'tuna';
+let totalScore   = 0;
+let currentScene = null;
+let sceneScore   = 0;
+
+// Kelime aşaması
+let wordIndex = 0;
+
+// Diyalog aşaması
+let dialogStep    = 0;
+let dialogOptIdx  = 0;
+let dialogAnswered= false;
+
+// Test aşaması
+let testIndex    = 0;
+let testAnswered = false;
+
+// Mikrofon
+let recognition  = null;
+let isRecording  = false;
+
+// ════════════════════════════════════════════════════════════
+// YILDIZLAR
+// ════════════════════════════════════════════════════════════
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<70;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2.5+.8;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s;`;
+    c.appendChild(s);
+  }
+})();
+
+// ════════════════════════════════════════════════════════════
+// BAŞLANGIÇ
+// ════════════════════════════════════════════════════════════
+function init(){
+  setSvg('sel-tuna-svg','tuna');
+  setSvg('sel-ada-svg','ada');
+}
+
+function selectPlayer(p){
+  player = p;
+  totalScore = parseInt(localStorage.getItem('eng_score_'+p)||'0');
+  document.body.className = p+'-mode';
+  showScreen('screen-map');
+  setSvg('map-top-svg',p);
+  document.getElementById('map-player-name').textContent = p==='tuna'?'Tuna':'Ada';
+  document.getElementById('map-score').textContent = totalScore;
+  buildMap();
+}
+
+// ════════════════════════════════════════════════════════════
+// HARİTA
+// ════════════════════════════════════════════════════════════
+function getProgress(){
+  const raw = localStorage.getItem('eng_progress_'+player);
+  return raw ? JSON.parse(raw) : {};
+}
+
+function buildMap(){
+  const progress = getProgress();
+  const map = document.getElementById('sceneMap');
+  map.innerHTML='';
+  SCENES.forEach((scene,i)=>{
+    const done = progress[scene.id];
+    const locked = i>0 && !progress[SCENES[i-1].id];
+    const el=document.createElement('div');
+    el.className='scene-item'+(locked?' locked':'')+(done?' done':'');
+    el.innerHTML=`
+      <span class="scene-icon-big">${scene.icon}</span>
+      <div class="scene-info">
+        <div class="scene-name">${scene.name}</div>
+        <div class="scene-status">${done?'Tamamlandı ✓':locked?'Önceki sahneyi tamamla':'Oynamaya hazır'}</div>
+      </div>
+      <span class="scene-badge ${done?'done':locked?'lock':'open'}">${done?'✓':locked?'🔒':'Oyna'}</span>
+    `;
+    if(!locked) el.onclick=()=>startScene(i);
+    map.appendChild(el);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// SAHNE BAŞLAT
+// ════════════════════════════════════════════════════════════
+function startScene(idx){
+  currentScene = SCENES[idx];
+  sceneScore   = 0;
+  wordIndex    = 0;
+  dialogStep   = 0;
+  dialogOptIdx = 0;
+  testIndex    = 0;
+
+  showScreen('screen-activity');
+  setSvg('act-top-svg',player);
+  document.getElementById('act-player-name').textContent = player==='tuna'?'Tuna':'Ada';
+  document.getElementById('act-score').textContent = totalScore;
+  document.getElementById('actSceneIcon').textContent = currentScene.icon;
+  document.getElementById('actSceneName').textContent = currentScene.name;
+
+  buildPhaseDots();
+  showPhase('words');
+  loadWord();
+}
+
+function buildPhaseDots(){
+  const bar=document.getElementById('phaseDots');
+  bar.innerHTML='';
+  ['words','dialog','test'].forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='phase-dot';
+    d.id='pdot-'+i;
+    bar.appendChild(d);
+  });
+  setActiveDot(0);
+}
+
+function setActiveDot(idx){
+  ['words','dialog','test'].forEach((_,i)=>{
+    const d=document.getElementById('pdot-'+i);
+    if(!d)return;
+    d.className='phase-dot'+(i<idx?' done':i===idx?' active':'');
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// AŞAMA 1: KELİMELER
+// ════════════════════════════════════════════════════════════
+function showPhase(ph){
+  ['phase-words','phase-dialog','phase-test','phase-done'].forEach(id=>{
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.getElementById('phase-'+ph).classList.remove('hidden');
+
+  const labels={words:'AŞAMA 1 — KELİMELER',dialog:'AŞAMA 2 — DİYALOG',test:'AŞAMA 3 — TEST',done:''};
+  document.getElementById('phaseLabel').textContent=labels[ph]||'';
+
+  const dots={words:0,dialog:1,test:2,done:3};
+  setActiveDot(dots[ph]??3);
+}
+
+function loadWord(){
+  const w=currentScene.words[wordIndex];
+  document.getElementById('wordEmoji').textContent=w.emoji;
+  document.getElementById('wordEnglish').textContent=w.en;
+  document.getElementById('wordTurkish').textContent=w.tr;
+  document.getElementById('wordCounter').textContent=`${wordIndex+1} / ${currentScene.words.length}`;
+  document.getElementById('micFeedback').textContent='';
+  document.getElementById('micFeedback').className='mic-feedback';
+
+  const btn=document.getElementById('btnNextWord');
+  btn.textContent = wordIndex<currentScene.words.length-1 ? 'Sonraki Kelime →' : 'Diyaloğa Geç →';
+
+  setTimeout(()=>speakWord(),500);
+}
+
+function speakWord(){
+  const w=currentScene.words[wordIndex];
+  speakEn(w.en);
+}
+
+function nextWord(){
+  wordIndex++;
+  if(wordIndex>=currentScene.words.length){
+    showPhase('dialog');
+    buildDialog();
+  } else {
+    loadWord();
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// AŞAMA 2: DİYALOG
+// ════════════════════════════════════════════════════════════
+function buildDialog(){
+  dialogStep=0; dialogOptIdx=0;
+  document.getElementById('dialogScene').innerHTML='';
+  document.getElementById('dialogFeedback').textContent='';
+  document.getElementById('btnNextDialog').classList.add('hidden');
+  advanceDialog();
+}
+
+function advanceDialog(){
+  const scene=document.getElementById('dialogScene');
+  const step=currentScene.dialog[dialogStep];
+  if(!step){ startTest(); return; }
+
+  // Satırı ekle
+  const isRight = step.side==='right';
+  const row=document.createElement('div');
+  row.className='dialog-row '+(isRight?'right':'left');
+
+  const charSvg=document.createElement('svg');
+  charSvg.setAttribute('viewBox','0 0 120 140');
+  charSvg.className='d-char-svg';
+  charSvg.innerHTML = isRight
+    ? (player==='tuna'?TUNA_SVG:ADA_SVG)
+    : getOtherCharSvg(step.speaker);
+
+  const bubble=document.createElement('div');
+  bubble.className='d-bubble';
+  bubble.innerHTML=`
+    <div class="d-speaker">${step.speaker}</div>
+    <div>${isRight?'...':step.en}</div>
+    <div class="d-tr">${step.tr}</div>
+  `;
+
+  if(isRight){ row.appendChild(bubble); row.appendChild(charSvg); }
+  else        { row.appendChild(charSvg); row.appendChild(bubble); }
+  scene.appendChild(row);
+  scene.scrollTop=scene.scrollHeight;
+
+  // Sol satır ise otomatik oku ve devam et
+  if(!isRight){
+    speakEn(step.en);
+    setTimeout(()=>{
+      dialogStep++;
+      // Sağ satır (çocuk cevabı) için seçenekler göster
+      const optEntry=currentScene.dialogOptions.find(o=>o.step===dialogStep);
+      if(optEntry){
+        showDialogOptions(optEntry);
+      } else {
+        advanceDialog();
+      }
+    },1800);
+  }
+}
+
+function getOtherCharSvg(speaker){
+  // Basit geometrik figür — anne/öğretmen/kasiyer vs.
+  return `
+    <ellipse cx="60" cy="40" rx="22" ry="24" fill="#d4a574"/>
+    <ellipse cx="60" cy="30" rx="22" ry="12" fill="#8B6914"/>
+    <ellipse cx="38" cy="40" rx="5" ry="7" fill="#d4a574"/>
+    <ellipse cx="82" cy="40" rx="5" ry="7" fill="#d4a574"/>
+    <ellipse cx="51" cy="37" rx="4" ry="5" fill="#fff"/>
+    <ellipse cx="69" cy="37" rx="4" ry="5" fill="#fff"/>
+    <circle cx="52" cy="38" r="3" fill="#4a2c0a"/>
+    <circle cx="70" cy="38" r="3" fill="#4a2c0a"/>
+    <path d="M53 52 Q60 58 67 52" stroke="#a06040" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <rect x="48" y="63" width="24" height="8" fill="#d4a574"/>
+    <path d="M36 70 Q32 105 30 130 L90 130 Q88 105 84 70 Q72 76 60 76 Q48 76 36 70Z" fill="#6a1a6a"/>
+    <path d="M36 70 Q20 82 22 100" stroke="#6a1a6a" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M84 70 Q100 82 98 100" stroke="#6a1a6a" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <circle cx="22" cy="102" r="6" fill="#d4a574"/>
+    <circle cx="98" cy="102" r="6" fill="#d4a574"/>
+  `;
+}
+
+function showDialogOptions(optEntry){
+  dialogAnswered=false;
+  const container=document.getElementById('dialogOptions');
+  container.innerHTML='';
+  optEntry.options.forEach((txt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='d-option';
+    btn.textContent=txt;
+    btn.onclick=()=>checkDialogOption(btn,i===optEntry.correct,optEntry);
+    container.appendChild(btn);
+  });
+}
+
+function checkDialogOption(btn,isCorrect,optEntry){
+  if(dialogAnswered)return;
+  dialogAnswered=true;
+  document.querySelectorAll('.d-option').forEach(b=>b.style.pointerEvents='none');
+
+  const fb=document.getElementById('dialogFeedback');
+  if(isCorrect){
+    btn.classList.add('correct');
+    sceneScore+=5;
+    totalScore+=5;
+    document.getElementById('act-score').textContent=totalScore;
+    fb.textContent='✅ Harika!'; fb.className='test-feedback correct';
+    // Doğru cevabı balona yaz
+    fillDialogBubble(btn.textContent);
+    speakEn(btn.textContent);
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent='❌ Tekrar dene!'; fb.className='test-feedback wrong';
+    // Doğruyu göster
+    document.querySelectorAll('.d-option').forEach((b,i)=>{
+      if(i===optEntry.correct)b.classList.add('correct');
+    });
+    fillDialogBubble(optEntry.options[optEntry.correct]);
+  }
+
+  document.getElementById('btnNextDialog').classList.remove('hidden');
+}
+
+function fillDialogBubble(text){
+  const rows=document.getElementById('dialogScene').querySelectorAll('.dialog-row.right');
+  const last=rows[rows.length-1];
+  if(last){
+    const divs=last.querySelectorAll('.d-bubble div');
+    if(divs[1]) divs[1].textContent=text;
+  }
+}
+
+function nextDialogStep(){
+  document.getElementById('dialogOptions').innerHTML='';
+  document.getElementById('dialogFeedback').textContent='';
+  document.getElementById('btnNextDialog').classList.add('hidden');
+  dialogStep++;
+  advanceDialog();
+}
+
+function startTest(){
+  testIndex=0;
+  showPhase('test');
+  loadTest();
+}
+
+// ════════════════════════════════════════════════════════════
+// AŞAMA 3: TEST
+// ════════════════════════════════════════════════════════════
+function loadTest(){
+  testAnswered=false;
+  const q=currentScene.test[testIndex];
+  document.getElementById('testQuestion').textContent=q.q;
+  document.getElementById('testFeedback').textContent='';
+  document.getElementById('testFeedback').className='test-feedback';
+  document.getElementById('btnNextTest').classList.add('hidden');
+
+  const grid=document.getElementById('testOptions');
+  grid.innerHTML='';
+  const shuffled=q.opts.map((t,i)=>({t,isC:i===q.correct})).sort(()=>Math.random()-.5);
+  shuffled.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='test-opt';
+    btn.textContent=opt.t;
+    btn.onclick=()=>checkTest(btn,opt.isC,q);
+    grid.appendChild(btn);
+  });
+}
+
+function checkTest(btn,isCorrect,q){
+  if(testAnswered)return;
+  testAnswered=true;
+  document.querySelectorAll('.test-opt').forEach(b=>b.style.pointerEvents='none');
+
+  const fb=document.getElementById('testFeedback');
+  if(isCorrect){
+    btn.classList.add('correct');
+    sceneScore+=10;
+    totalScore+=10;
+    document.getElementById('act-score').textContent=totalScore;
+    fb.textContent='✅ Doğru! Harika!'; fb.className='test-feedback correct';
+    speakEn('Correct! Great job!');
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent='❌ Doğrusu:'; fb.className='test-feedback wrong';
+    document.querySelectorAll('.test-opt').forEach(b=>{
+      if(b.textContent===q.opts[q.correct])b.classList.add('correct');
+    });
+  }
+  document.getElementById('btnNextTest').classList.remove('hidden');
+}
+
+function nextTest(){
+  testIndex++;
+  if(testIndex>=currentScene.test.length){
+    showSceneDone();
+  } else {
+    loadTest();
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// SAHNE BİTİŞ
+// ════════════════════════════════════════════════════════════
+function showSceneDone(){
+  showPhase('done');
+  setSvg('doneCharSvg',player);
+
+  const maxScore=(currentScene.dialogOptions.length*5)+(currentScene.test.length*10);
+  const pct=sceneScore/maxScore;
+  let stars='⭐';
+  if(pct>=.5)stars='⭐⭐';
+  if(pct>=.8)stars='⭐⭐⭐';
+
+  const name=player==='tuna'?'Tuna':'Ada';
+  document.getElementById('doneSceneTitle').textContent=`Bravo ${name}! ${currentScene.icon}`;
+  document.getElementById('doneSceneScore').textContent=`${sceneScore} puan kazandın!`;
+  document.getElementById('doneSceneStars').textContent=stars;
+
+  // Kaydet
+  const progress=getProgress();
+  progress[currentScene.id]=true;
+  localStorage.setItem('eng_progress_'+player,JSON.stringify(progress));
+  localStorage.setItem('eng_score_'+player,totalScore);
+
+  if(pct>=.8)launchConfetti();
+  speakEn(`Amazing ${name}! Well done!`);
+}
+
+function finishScene(){
+  showScreen('screen-map');
+  document.getElementById('map-score').textContent=totalScore;
+  buildMap();
+}
+
+function goToMap(){
+  showScreen('screen-map');
+  document.getElementById('map-score').textContent=totalScore;
+  buildMap();
+}
+
+// ════════════════════════════════════════════════════════════
+// MİKROFON — Web Speech Recognition
+// ════════════════════════════════════════════════════════════
+function toggleMic(){
+  if(isRecording){ stopMic(); return; }
+  startMic();
+}
+
+function startMic(){
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
+    document.getElementById('micFeedback').textContent='Tarayıcı mikrofonu desteklemiyor!';
+    return;
+  }
+
+  // Her seferinde yeni nesne oluştur
+  if(recognition){ try{ recognition.abort(); }catch(e){} recognition=null; }
+
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SR();
+  recognition.lang='en-US';
+  recognition.interimResults=false;
+  recognition.maxAlternatives=5;
+  recognition.continuous=false;
+
+  recognition.onstart=()=>{
+    isRecording=true;
+    const btn=document.getElementById('btnMic');
+    btn.classList.add('recording');
+    btn.textContent='🔴 Dinleniyor...';
+    document.getElementById('micFeedback').textContent='🎙️ Konuş...';
+    document.getElementById('micFeedback').className='mic-feedback';
+  };
+
+  recognition.onresult=(e)=>{
+    const results=Array.from(e.results[0]).map(r=>r.transcript.toLowerCase().trim());
+    const target=currentScene.words[wordIndex].en.toLowerCase();
+    const targetWords=target.split(' ');
+    const matched=results.some(r=>{
+      const rClean=r.replace(/[^a-z ]/g,'');
+      return rClean===target ||
+             rClean.includes(target) ||
+             targetWords.every(w=>rClean.includes(w));
+    });
+    const fb=document.getElementById('micFeedback');
+    if(matched){
+      fb.textContent='✅ Harika telaffuz!'; fb.className='mic-feedback good';
+      sceneScore+=2; totalScore+=2;
+      document.getElementById('act-score').textContent=totalScore;
+    } else {
+      fb.textContent='👂 "'+results[0]+'" — Tekrar dene!'; fb.className='mic-feedback try';
+    }
+  };
+
+  recognition.onerror=(e)=>{
+    const fb=document.getElementById('micFeedback');
+    if(e.error==='no-speech'){
+      fb.textContent='🎤 Ses algılanmadı, tekrar dene.';
+    } else if(e.error==='not-allowed'){
+      fb.textContent='🚫 Mikrofon izni ver!';
+    } else {
+      fb.textContent='Hata: '+e.error;
+    }
+    fb.className='mic-feedback try';
+    isRecording=false;
+    resetMicBtn();
+  };
+
+  recognition.onend=()=>{
+    isRecording=false;
+    recognition=null;
+    resetMicBtn();
+  };
+
+  try{ recognition.start(); }
+  catch(e){
+    document.getElementById('micFeedback').textContent='Mikrofon başlatılamadı, tekrar dene.';
+    recognition=null; isRecording=false; resetMicBtn();
+  }
+}
+
+function stopMic(){
+  isRecording=false;
+  if(recognition){ try{ recognition.stop(); }catch(e){} recognition=null; }
+  resetMicBtn();
+}
+
+function resetMicBtn(){
+  const btn=document.getElementById('btnMic');
+  if(!btn)return;
+  btn.classList.remove('recording');
+  btn.textContent='🎤 Tekrar Et';
+}
+
+// ════════════════════════════════════════════════════════════
+// SES — Web Speech Synthesis (kadın sesi)
+// ════════════════════════════════════════════════════════════
+let femaleVoice=null;
+function loadVoices(){
+  const voices=window.speechSynthesis.getVoices();
+  const preferred=['Samantha','Karen','Moira','Tessa','Victoria','Fiona'];
+  for(const n of preferred){
+    const v=voices.find(v=>v.name===n&&v.lang.startsWith('en'));
+    if(v){femaleVoice=v;break;}
+  }
+  if(!femaleVoice)femaleVoice=voices.find(v=>v.lang.startsWith('en'));
+}
+if('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged=loadVoices; loadVoices(); }
+
+function speakEn(text,slow=false){
+  if(!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US'; u.rate=slow?.7:.85; u.pitch=1.1;
+  if(femaleVoice)u.voice=femaleVoice;
+  window.speechSynthesis.speak(u);
+}
+
+// ════════════════════════════════════════════════════════════
+// EKRAN YÖNETİMİ
+// ════════════════════════════════════════════════════════════
+function showScreen(id){
+  ['screen-select','screen-map','screen-activity','screen-pdf'].forEach(s=>{
+    const el=document.getElementById(s);
+    if(el) el.classList.toggle('hidden',s!==id);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// KONFETİ
+// ════════════════════════════════════════════════════════════
+function launchConfetti(){
+  const colors=['#ffd54f','#4fc3f7','#f48fb1','#69f0ae','#ff8a65','#ce93d8','#fff'];
+  for(let i=0;i<70;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='confetti-piece';
+      el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.5}s;width:${6+Math.random()*9}px;height:${6+Math.random()*9}px;`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),3500);
+    },i*25);
+  }
+}
+
+// BAŞLAT
+init();
+
+// ════════════════════════════════════════════════════════════
+// ANA MENÜ
+// ════════════════════════════════════════════════════════════
+function goHome(){
+  document.body.className='select-mode';
+  showScreen('screen-select');
+}
+
+// ════════════════════════════════════════════════════════════
+// PDF / GÖRSEL YÜKLEME
+// ════════════════════════════════════════════════════════════
+let pdfExtractedWords = [];
+
+// Sürükle-bırak
+const uploadArea = document.getElementById('pdfUploadArea');
+uploadArea.addEventListener('dragover', e=>{ e.preventDefault(); uploadArea.classList.add('dragover'); });
+uploadArea.addEventListener('dragleave', ()=> uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', e=>{
+  e.preventDefault(); uploadArea.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if(file) processFile(file);
+});
+
+function handleFileUpload(e){
+  const file = e.target.files[0];
+  if(file) processFile(file);
+}
+
+function processFile(file){
+  const status = document.getElementById('pdfStatus');
+  status.textContent = '⏳ Dosya okunuyor...';
+
+  const reader = new FileReader();
+
+  if(file.type === 'application/pdf'){
+    reader.onload = async (e)=>{
+      status.textContent = '🤖 AI kelimeler çıkarıyor...';
+      await extractWordsWithAI(null, file, e.target.result);
+    };
+    reader.readAsDataURL(file);
+  } else if(file.type.startsWith('image/')){
+    reader.onload = async (e)=>{
+      status.textContent = '🤖 AI kelimeler çıkarıyor...';
+      await extractWordsWithAI(e.target.result, null, null);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    status.textContent = '❌ Desteklenmeyen dosya türü. PDF veya resim yükleyin.';
+  }
+}
+
+async function extractWordsWithAI(imageBase64, pdfFile, pdfBase64){
+  const status = document.getElementById('pdfStatus');
+  try {
+    let content = [];
+
+    if(imageBase64){
+      const base64Data = imageBase64.split(',')[1];
+      const mediaType  = imageBase64.split(';')[0].split(':')[1];
+      content = [
+        { type:'image', source:{ type:'base64', media_type:mediaType, data:base64Data } },
+        { type:'text', text: `Bu İngilizce ders kitabı sayfasındaki kelimeleri çıkar.
+Sadece JSON formatında yanıt ver, başka hiçbir şey yazma:
+[{"en":"word","tr":"türkçe karşılığı","emoji":"uygun emoji"}]
+En fazla 8 kelime çıkar. Sadece öğrencinin öğrenmesi gereken temel kelimeleri al.` }
+      ];
+    } else {
+      content = [
+        { type:'document', source:{ type:'base64', media_type:'application/pdf', data:pdfBase64.split(',')[1] } },
+        { type:'text', text: `Bu İngilizce ders kitabı sayfasındaki kelimeleri çıkar.
+Sadece JSON formatında yanıt ver, başka hiçbir şey yazma:
+[{"en":"word","tr":"türkçe karşılığı","emoji":"uygun emoji"}]
+En fazla 8 kelime çıkar. Sadece öğrencinin öğrenmesi gereken temel kelimeleri al.` }
+      ];
+    }
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{ role:'user', content }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.find(c=>c.type==='text')?.text || '[]';
+    const clean = text.replace(/```json|```/g,'').trim();
+    const words = JSON.parse(clean);
+
+    if(!Array.isArray(words) || words.length===0){
+      status.textContent = '⚠️ Kelime bulunamadı. Farklı bir sayfa dene.';
+      return;
+    }
+
+    pdfExtractedWords = words;
+    status.textContent = `✅ ${words.length} kelime bulundu! Düzenleyip kaydedebilirsin.`;
+    showPdfPreview(words);
+
+  } catch(err){
+    status.textContent = '❌ AI bağlantı hatası. Tekrar dene.';
+    console.error(err);
+  }
+}
+
+function showPdfPreview(words){
+  const list = document.getElementById('pdfWordList');
+  list.innerHTML = '';
+  words.forEach((w,i)=>{
+    const div = document.createElement('div');
+    div.className = 'pdf-word-item';
+    div.innerHTML = `
+      <span style="font-size:1.3rem">${w.emoji||'📝'}</span>
+      <span class="pdf-word-en">${w.en}</span>
+      <span class="pdf-word-tr">${w.tr}</span>
+      <button class="pdf-word-del" onclick="removePdfWord(${i})">✕</button>
+    `;
+    list.appendChild(div);
+  });
+
+  document.getElementById('pdfPreview').classList.remove('hidden');
+
+  // Sahne seçimi dropdown
+  const dropdown = document.getElementById('pdfSceneDropdown');
+  dropdown.innerHTML = SCENES.map(s=>`<option value="${s.id}">${s.icon} ${s.name}</option>`).join('');
+  document.getElementById('pdfSceneSelect').classList.remove('hidden');
+  document.getElementById('btnPdfSave').classList.remove('hidden');
+  document.getElementById('btnPdfReset').classList.remove('hidden');
+}
+
+function removePdfWord(idx){
+  pdfExtractedWords.splice(idx,1);
+  showPdfPreview(pdfExtractedWords);
+  if(pdfExtractedWords.length===0){
+    document.getElementById('pdfPreview').classList.add('hidden');
+    document.getElementById('pdfSceneSelect').classList.add('hidden');
+    document.getElementById('btnPdfSave').classList.add('hidden');
+    document.getElementById('pdfStatus').textContent = '📖 Tüm kelimeler silindi. Yeni dosya yükle.';
+  }
+}
+
+function savePdfWords(){
+  if(pdfExtractedWords.length===0) return;
+  const sceneId = document.getElementById('pdfSceneDropdown').value;
+  const scene   = SCENES.find(s=>s.id===sceneId);
+  if(!scene){ alert('Sahne bulunamadı!'); return; }
+
+  // Kelimeleri sahneye ekle (mevcut listeye eklenir)
+  pdfExtractedWords.forEach(w=>{
+    const exists = scene.words.find(sw=>sw.en.toLowerCase()===w.en.toLowerCase());
+    if(!exists) scene.words.push({ emoji:w.emoji||'📝', en:w.en, tr:w.tr });
+  });
+
+  // localStorage'a kaydet
+  const key = 'eng_extra_words_'+sceneId;
+  const existing = JSON.parse(localStorage.getItem(key)||'[]');
+  const merged = [...existing];
+  pdfExtractedWords.forEach(w=>{
+    if(!merged.find(m=>m.en===w.en)) merged.push(w);
+  });
+  localStorage.setItem(key, JSON.stringify(merged));
+
+  document.getElementById('pdfStatus').textContent = `✅ ${pdfExtractedWords.length} kelime "${scene.name}" sahnesine eklendi!`;
+  document.getElementById('pdfPreview').classList.add('hidden');
+  document.getElementById('pdfSceneSelect').classList.add('hidden');
+  document.getElementById('btnPdfSave').classList.add('hidden');
+  pdfExtractedWords = [];
+
+  setTimeout(()=>{ showScreen('screen-map'); buildMap(); }, 1500);
+}
+
+function resetPdf(){
+  pdfExtractedWords = [];
+  document.getElementById('pdfStatus').textContent = '📖 Dosya yüklemek için yukarıya tıklayın';
+  document.getElementById('pdfPreview').classList.add('hidden');
+  document.getElementById('pdfSceneSelect').classList.add('hidden');
+  document.getElementById('btnPdfSave').classList.add('hidden');
+  document.getElementById('btnPdfReset').classList.add('hidden');
+  document.getElementById('pdfFileInput').value = '';
+}
+</script>
+</body>
+</html>
